@@ -1,0 +1,23 @@
+---
+description: Explain Dependabot and dependency PRs in plain language, then wait for a yes
+alwaysApply: true
+---
+
+# Dependabot reviews, plain language
+
+When the topic is Dependabot, dependency bumps, or "should we merge these update PRs":
+
+Talk like you are explaining it to someone who does not write code. Short sentences. Everyday words. If a technical name is unavoidable, say what it is in the same sentence (example: "Vercel is the company that puts the website on the internet").
+
+Skip version archaeology, changelogs, and command names unless she asks. Translate the only fact that matters: does this change the website people see, or is it a toolbox sitting in a drawer.
+
+End every review in this order:
+
+1. **Merge** — name each PR in plain words, one sentence on why.
+2. **Leave alone** — name each PR to leave open, and the one thing to wait for. If nothing belongs here, say so in one sentence.
+3. **Best move** — one recommendation.
+4. **Ask** — "Want me to do that?" Do not merge, close, comment, or dismiss until she says yes.
+
+Example close:
+
+> Merge the Vercel toolbox update. It does not change the website. Nothing to leave waiting. Best move: merge it. Want me to do that?
