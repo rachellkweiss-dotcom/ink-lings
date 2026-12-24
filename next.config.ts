@@ -7,6 +7,20 @@ const nextConfig: NextConfig = {
     // Don't fail build on TypeScript errors (we want to catch these)
     ignoreBuildErrors: false,
   },
+  async redirects() {
+    return [
+      {
+        source: '/gratitude-challenge',
+        destination: '/auth',
+        permanent: true,
+      },
+      {
+        source: '/gratitude-challenge/:path*',
+        destination: '/auth',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

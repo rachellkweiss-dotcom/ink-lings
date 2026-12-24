@@ -8,7 +8,6 @@ import { SignUp } from './sign-up'
 import { HowItWorksCarousel } from './how-it-works-carousel'
 import { ExamplePromptsCarousel } from './example-prompts-carousel'
 import { FAQSection } from './faq-section'
-import { GratitudeChallengeBanner } from './gratitude-challenge-banner'
 
 export function AuthPage() {
   const [isSignUp, setIsSignUp] = useState(false)
@@ -40,11 +39,6 @@ export function AuthPage() {
             When you don&apos;t know what to write, we&apos;ll guide the ink.
           </p>
         </div>
-      </div>
-
-      {/* Gratitude Challenge Banner */}
-      <div className="w-full pb-6">
-        <GratitudeChallengeBanner />
       </div>
 
       <div className="flex min-h-[calc(100vh-200px)] items-start gap-4">

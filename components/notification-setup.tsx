@@ -5,7 +5,6 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { toast } from 'sonner';
-import { GratitudeEnrollmentBanner } from './gratitude-enrollment-banner';
 import type { NotificationChannel } from '@/lib/types';
 
 interface NotificationSetupProps {
@@ -45,7 +44,6 @@ export function NotificationSetup({
   const [isLoading, setIsLoading] = useState(false);
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
   const [showSkipConfirm, setShowSkipConfirm] = useState(false);
-  const [gratitudeEnrolled, setGratitudeEnrolled] = useState<boolean>(false);
   // Track whether the user has sent a successful test in *this* channel, so
   // that the primary "Next" button can skip the confirm prompt if they did.
   // Switching channels (or editing the value after testing) re-arms the prompt.
@@ -61,21 +59,6 @@ export function NotificationSetup({
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
-  useEffect(() => {
-    const checkGratitudeStatus = async () => {
-      try {
-        const response = await fetch('/api/gratitude-challenge/status');
-        if (response.ok) {
-          const data = await response.json();
-          setGratitudeEnrolled(data.enrolled && data.active);
-        }
-      } catch (error) {
-        console.error('Error checking gratitude status:', error);
-      }
-    };
-    checkGratitudeStatus();
   }, []);
 
   const webhookValid = DISCORD_WEBHOOK_RE.test(webhookUrl.trim());
@@ -216,8 +199,6 @@ export function NotificationSetup({
           you control.
         </p>
       </div>
-
-      {gratitudeEnrolled && <GratitudeEnrollmentBanner />}
 
       {isEditing && (
         <div
