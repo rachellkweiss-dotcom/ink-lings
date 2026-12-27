@@ -16,3 +16,6 @@
 6. Observe next normal due sends, compare prompt_history accepted timestamps to the profile's selected named-zone hour and verify no duplicate regular records per local date. Logs may indicate a claim without successful history; inspect before any deliberate replay. Track slot growth (maximum one tiny row per regular user/day); choose retention later based on actual scale.
 
 Rollback: leave the new table and compatible trigger in place; rollback sender only with explicit operational review and awareness that the old sender uses the stale UTC timestamp and misses duplicate guard. Prefer fixing the new logic rather than restoring known early delivery. No production changes made by this review branch.
+
+## Additional isolated database test (Dec 27)
+The exact review SQL passed 11 assertions in PGlite (PostgreSQL in-memory) using synthetic auth users, preferences, and history. Tests covered local-time compatibility trigger, first/duplicate claim, early cutover-day history, separate gratitude history, invalid date/zone, and anon/authenticated denial. Reproduce with `node docs/inklings-dst-migration.test.mjs` if `@electric-sql/pglite` is available in the local test environment. No real records or sends were used. Independent simultaneous sessions and full Supabase migration/deployment remain for Cursor to verify before release.
