@@ -5,6 +5,8 @@ import {
   sendPromptNotification,
 } from '../_shared/notify.ts';
 
+import { localSchedule } from './local-schedule.mjs';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': 'https://inklingsjournal.live',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type'
@@ -105,8 +107,7 @@ serve(async (req) => {
         notification_days, 
         notification_time, 
         timezone, 
-        categories,
-        notification_time_utc
+        categories
       `)
       .neq('notification_days', '{}') // Only users who have notification days set
       .not('notification_time', 'is', null); // Only users who have notification time set
@@ -239,80 +240,10 @@ serve(async (req) => {
       try {
         console.log(`\n👤 Processing user: ${user.user_id}`);
 
-        // STEP 1: Get current UTC day and time
-        const currentUTC = new Date();
-        console.log(`🕐 Current UTC: ${currentUTC.toISOString()}`);
-
-        // STEP 2: Get current UTC day in the user's timezone
-        const userTimezone = user.timezone || 'UTC';
-        
-        // Get timezone offset in hours
-        let timezoneOffsetHours = 0;
-        if (userTimezone === 'America/Chicago') {
-          timezoneOffsetHours = -5; // CDT is UTC-5 in August
-        } else if (userTimezone === 'America/New_York') {
-          timezoneOffsetHours = -4; // EDT is UTC-4 in August
-        } else if (userTimezone === 'America/Denver') {
-          timezoneOffsetHours = -6; // MDT is UTC-6 in August
-        } else if (userTimezone === 'America/Los_Angeles') {
-          timezoneOffsetHours = -7; // PDT is UTC-7 in August
-        } else if (userTimezone === 'Europe/London') {
-          timezoneOffsetHours = 0; // GMT is UTC+0
-        } else if (userTimezone === 'Europe/Paris') {
-          timezoneOffsetHours = 1; // CET is UTC+1 in August
-        } else if (userTimezone === 'Asia/Tokyo') {
-          timezoneOffsetHours = 9; // JST is UTC+9
-        } else if (userTimezone === 'Australia/Sydney') {
-          timezoneOffsetHours = 10; // AEST is UTC+10 in August
-        }
-
-        // Convert current UTC time to user's local time
-        const userLocalTime = new Date(currentUTC.getTime() + timezoneOffsetHours * 60 * 60 * 1000);
-        const userLocalDay = userLocalTime.getUTCDay(); // This gives us the day in user's local timezone
-        
-        const dayNames = [
-          'sunday',
-          'monday',
-          'tuesday',
-          'wednesday',
-          'thursday',
-          'friday',
-          'saturday'
-        ];
-        const userLocalDayName = dayNames[userLocalDay];
-
-        console.log(`🌍 User local time: ${userLocalTime.toISOString()} (${userLocalDayName})`);
-        console.log(`📅 User notification days: ${user.notification_days.join(', ')}`);
-
-        // STEP 3: Compare UTC day to user_preferences day
-        if (!user.notification_days.includes(userLocalDayName)) {
-          console.log(`⏭️ User ${user.user_id} not scheduled for today (${userLocalDayName}). Selected days: ${user.notification_days.join(', ')}`);
-          continue; // Skip this user
-        }
-
-        console.log(`✅ User ${user.user_id} scheduled for today (${userLocalDayName})`);
-
-        // STEP 4: Simple time comparison (temporary debug version)
-        if (!user.notification_time_utc) {
-          console.log(`❌ User ${user.user_id} missing notification_time_utc`);
-          continue;
-        }
-
-        // Just log the values for now to see what we're working with
-        console.log(`🕐 User ${user.user_id}: notification_time_utc = ${user.notification_time_utc}`);
-        console.log(`🕐 User ${user.user_id}: currentUTC = ${currentUTC.toISOString()}`);
-
-        // Simple time check - just compare hours for now
-        const storedTime = new Date(user.notification_time_utc);
-        const storedHour = storedTime.getUTCHours();
-        const currentHour = currentUTC.getUTCHours();
-
-        console.log(`🕐 User ${user.user_id}: Stored hour: ${storedHour}, Current hour: ${currentHour}`);
-
-        // Temporary: just check if hours are the same (for debugging)
-        if (storedHour === currentHour) {
-          console.log(`✅ User ${user.user_id} ready for prompt. Hours match: ${storedHour}`);
-
+        // Evaluate all subscribers against the same invocation instant.
+        // The saved local day/hour and IANA zone are the source of truth.
+        const schedule = localSchedule(now, user.timezone, user.notification_time, user.notification_days);
+        if (schedule.due) {
           // STEP 5: Get user's prompt rotation data (only now that we know they're ready)
           const { data: rotationData, error: rotationError } = await supabase
             .from('user_prompt_rotation')
@@ -532,8 +463,7 @@ serve(async (req) => {
             </html>
           `;
 
-          // Format today's date as M/DD/YYYY using the user's local time we already calculated
-          const formattedDate = `${userLocalTime.getMonth() + 1}/${userLocalTime.getDate()}/${userLocalTime.getFullYear()}`;
+          const formattedDate = schedule.formattedDate;
 
           const discordEmbed = buildRegularPromptEmbed({
             categoryName,
@@ -542,6 +472,20 @@ serve(async (req) => {
             promptId: actualPromptId,
           });
 
+          // Claim right before the outbound call. The DB protects overlapping cron
+          // invocations and recognizes successful pre-cutover history for this local date.
+          const { data: claimed, error: claimError } = await supabase.rpc('claim_regular_prompt_slot', {
+            p_user_id: user.user_id,
+            p_local_date: schedule.localDate,
+            p_timezone: user.timezone,
+          });
+          if (claimError) throw new Error(`Cannot claim regular prompt slot: ${claimError.message}`);
+          if (claimed !== true) {
+            console.log(`Regular prompt already claimed/sent for ${user.user_id} on ${schedule.localDate}`);
+            continue;
+          }
+
+          // Do not release an uncertain claim on timeout: replay could duplicate a send.
           const sendResult = await sendPromptNotification(
             {
               notification_channel: user.notification_channel,
@@ -629,9 +573,6 @@ serve(async (req) => {
               }): ${sendResult.error}`,
             );
           }
-        } else {
-          const timeDiff = currentHour - storedHour;
-          console.log(`User ${user.user_id} not ready for prompt yet. Stored hour: ${storedHour}, Current hour: ${currentHour}, Time diff: ${timeDiff} hours`);
         }
       } catch (error) {
         errors++;
