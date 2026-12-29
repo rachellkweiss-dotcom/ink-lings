@@ -492,6 +492,67 @@ If you want to meet more of those selves — and maybe see who turns up on the p
 
 Want more quietly weird, human journal prompts? Try it free at inklingsjournal.live.`,
   },
+  {
+    slug: 'how-to-remember-the-year-you-actually-lived',
+    title: 'How to Remember the Year You Actually Lived',
+    date: 'December 2026',
+    summary: 'At the end of December, it\'s easy to remember only the biggest events. But a year is also made of ordinary mornings, quiet changes, and small moments worth writing down before they fade.',
+    content: `At the end of December, it is easy to remember the year by its biggest events. A new job, a trip, a birthday, an unexpected change of plans. Those are the things that have dates attached to them. They are the things we might mention when someone asks how the year went.
+
+But what about the hundreds of ordinary mornings in between?
+
+A year is also the song you played while making dinner, the shortcut you discovered on your drive home, and the conversation that made a long day a little lighter. If you want to write something about the year before it ends, you don't need to produce a list of accomplishments or make sense of everything that happened. You can open your journal and remember what it was like to live it.
+
+## Begin with Something You Can Picture
+
+The question "How was your year?" is big enough to make anyone stare at a blank page. Instead, look for something specific.
+
+Maybe there is a concert ticket tucked inside a drawer, a photograph on your fridge, or a mug you started using every morning. You might find a receipt from a restaurant you visited on a surprisingly good day.
+
+Here is a question from the Ink-lings memory collection:
+
+> Why do certain objects hold strong memories?
+
+Think of one object, even if it seems insignificant. What was happening when it became part of your life? Who was there? What would you tell someone who had no idea why you kept it?
+
+The answer might have very little to do with the object itself. A ticket could take you back to the car ride with a friend. A mug could remind you of a morning when everything was changing, but breakfast was still breakfast. You don't have to bring the entry back around to the object. It has already done its job by giving you somewhere to begin.
+
+## Remember the Things That Quietly Changed
+
+Some changes are obvious because they have a before and an after. Others happen so gradually that you scarcely notice them.
+
+Perhaps you started calling someone on the way home. Perhaps you stopped buying a certain thing, found a new favorite meal, or began spending Sunday mornings differently. You may have become more comfortable saying no, or discovered a hobby you never expected to enjoy.
+
+Try this question:
+
+> What inner strength surprised you this year?
+
+You might recall a difficult decision you handled better than you expected. Or your answer might be about patience with a project that took far longer than you planned. It can be about a strength you are still developing, too.
+
+You don't need to decide whether the year was a success. There is room on the same page for things you handled well and things you would do differently next time.
+
+## Make Room for an Ordinary Good Day
+
+The end of a year can feel like an invitation to find the best moment of all twelve months. But there is no competition here. You are writing for yourself.
+
+> Which small moment deserves appreciation?
+
+Maybe you remember someone waiting up to hear how your day went. Or the first evening you could sit outside without a jacket. Or the ridiculous joke that kept resurfacing at a family dinner.
+
+Instead of writing "I had fun with my family," you might remember the exact thing somebody said, the smell of food cooking, or who laughed so hard they couldn't finish their sentence. Those details can make a memory feel like yours when you return to the page years later.
+
+And if one memory reminds you of another, let it. You can write a little, a lot, or simply stop when you feel finished. Your year-end entry doesn't have to tie everything together.
+
+## Carry the Habit Forward, Not a Demand
+
+A new calendar year doesn't have to come with a promise to journal **every single day**. You can write on the days you have something to say, and use a question to help you find a thought on the days you don't.
+
+That is the idea behind Ink-lings. Built around a collection of carefully curated questions, it sends free journal prompts by email on the days you choose, about topics that interest you. A question can bring a forgotten memory to the surface, help you think through something happening right now, or even start a conversation with someone you love. Your writing stays yours.
+
+If you want a little help getting past the blank page in the new year, choose your prompts at https://www.inklingsjournal.live/.
+
+A year from now, you may be glad you wrote down the small things. Not because they were extraordinary, but because they were part of your life.`,
+  },
 ]
 
 export function getBlogPost(slug: string): BlogPost | undefined {
