@@ -54,7 +54,7 @@
     "sharp": "^0.35.5",
     "sonner": "^2.0.8",
     "stripe": "^23.2.0",
-    "supabase": "^2.118.0",
+    "supabase": "^3.8.0",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },
